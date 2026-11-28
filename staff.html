@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b0c0e">
+<meta name="robots" content="noindex, nofollow">
+<title>BOXWAY P&S — отметьте зоны выезда</title>
+<style>
+:root{
+  --bg:#0b0c0e;--panel:#14171b;--panel2:#191d22;--line:#282d34;--line2:#333942;
+  --text:#f4f5f3;--muted:#a2a8b1;--muted2:#7d848e;--accent:#ff7a1a;--ok:#3ecf8e;
+  --font:'Inter','Segoe UI',system-ui,-apple-system,Arial,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);
+  font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{width:min(760px,calc(100% - 26px));margin-inline:auto;padding:14px 0 30px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+header svg{width:34px;height:34px;flex:0 0 auto}
+header b{display:block;font-size:15px;letter-spacing:.14em;font-weight:900;line-height:1}
+header small{font-size:9px;letter-spacing:.2em;color:var(--muted2)}
+h1{font-size:clamp(21px,4.6vw,28px);letter-spacing:-.03em;margin:6px 0 8px;line-height:1.15}
+.lead{color:var(--muted);font-size:14px;margin:0 0 16px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.step{border:1px solid var(--line);border-radius:11px;padding:11px;background:var(--panel2)}
+.step i{font-style:normal;color:var(--accent);font-weight:900;font-size:10px;letter-spacing:.14em}
+.step b{display:block;font-size:12.5px;margin:3px 0 3px}
+.step span{font-size:11px;color:var(--muted2);display:block;line-height:1.45}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+svg#map{width:100%;height:auto;display:block;touch-action:manipulation}
+.zp{cursor:pointer;stroke:#0b0c0e;stroke-width:2;transition:filter .15s}
+.zp:active{filter:brightness(1.2)}
+.zp.on{stroke:#fff;stroke-width:3.5}
+.zl{font-size:30px;font-weight:800;text-anchor:middle;pointer-events:none}
+.zs{font-size:20px;font-weight:700;text-anchor:middle;pointer-events:none}
+.rt{font-size:22px;fill:#cfd8e4;font-weight:700;text-anchor:middle;pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.chip{font-size:11.5px;border:1px solid var(--line2);border-radius:20px;padding:5px 10px;color:#cfd4da}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#141414;font-weight:800}
+label{font-size:12px;font-weight:700;color:#d3d7dc;display:block;margin-bottom:5px}
+input{width:100%;background:#0d0f12;border:1px solid var(--line);border-radius:9px;
+  padding:12px;font-size:15px;color:var(--text);margin-bottom:12px}
+input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,122,26,.13)}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.seg button{flex:1;min-width:78px;border:1px solid var(--line);background:#0d0f12;border-radius:9px;
+  padding:10px 6px;font-size:12.5px;cursor:pointer;color:#c9ced5;font-family:inherit}
+.seg button.on{background:var(--accent);border-color:var(--accent);color:#141414;font-weight:800}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;
+  background:var(--accent);color:#141414;font-weight:800;font-size:14.5px;border:0;
+  border-radius:11px;padding:15px;cursor:pointer;font-family:inherit;transition:.18s}
+.btn:active{transform:scale(.985)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line2)}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.picked{font-size:12.5px;color:var(--muted);text-align:center;margin:10px 0 0;min-height:18px}
+.picked b{color:var(--accent)}
+.hint{font-size:11.5px;color:var(--muted2);text-align:center;margin-top:10px;line-height:1.5}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);background:#14171b;
+  border:1px solid var(--line2);border-left:3px solid var(--accent);border-radius:10px;
+  padding:12px 16px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:50;
+  max-width:min(92vw,420px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;background:rgba(5,6,7,.78);display:none;place-items:center;z-index:60;padding:16px}
+.modal.on{display:grid}
+.modal-in{background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:20px;
+  max-width:520px;width:100%}
+.modal-in h3{margin:0 0 8px;font-size:17px}
+.code{width:100%;background:#0a0c0e;border:1px solid var(--line);border-radius:9px;padding:11px;
+  font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:#c6ccd4;word-break:break-all;
+  min-height:70px;resize:vertical;margin:10px 0}
+@media(max-width:560px){
+  .steps{grid-template-columns:1fr}
+  .zl{font-size:26px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M7 13.5 24 5l17 8.5v21L24 43 7 34.5z" fill="none" stroke="#ff7a1a" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M7 13.5 24 22l17-8.5M24 22v21" fill="none" stroke="#ff7a1a" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>
+    </svg>
+    <span><b>BOXWAY</b><small>P&amp;S · ЗОНЫ ВЫЕЗДА</small></span>
+  </header>
+
+  <h1>Отметьте зоны, куда вам удобно выезжать</h1>
+  <p class="lead">Зона влияет на цену для клиента и на то, кто получит заказ. Чем удобнее вам направление — тем чаще мы предложим его первым. Можно выбрать несколько зон: и в Москве, и в области.</p>
+
+  <div class="steps">
+    <div class="step"><i>ШАГ 1</i><b>Отметьте зоны</b><span>Нажмите на сектор карты. Можно выбрать сколько угодно.</span></div>
+    <div class="step"><i>ШАГ 2</i><b>Укажите себя</b><span>Имя и телефон или @ник — чтобы мы знали, кому звонить.</span></div>
+    <div class="step"><i>ШАГ 3</i><b>Отправьте в бота</b><span>Нажмите кнопку — откроется Telegram, выбор уйдёт руководителю.</span></div>
+  </div>
+
+  <div class="card">
+    <svg id="map" viewBox="0 0 1000 1000" role="img" aria-label="Карта зон Москвы и Московской области"></svg>
+    <div class="legend" id="legend"></div>
+  </div>
+
+  <div class="card">
+    <label for="fName">Ваше имя</label>
+    <input id="fName" type="text" placeholder="Например: Артём" autocomplete="off">
+    <label for="fContact">Телефон или @ник в Telegram</label>
+    <input id="fContact" type="text" placeholder="+7 999 123-45-67 или @nick" autocomplete="off">
+    <label>Есть ли возможность добираться самому</label>
+    <div class="seg" id="segCar">
+      <button type="button" data-v="1">Есть машина</button>
+      <button type="button" data-v="0.5">Иногда</button>
+      <button type="button" data-v="0">Нет</button>
+    </div>
+    <label>За сколько минут готовы выехать</label>
+    <div class="seg" id="segTime">
+      <button type="button" data-v="30">30 мин</button>
+      <button type="button" data-v="60">1 час</button>
+      <button type="button" data-v="90">1.5 часа</button>
+      <button type="button" data-v="180">3 часа</button>
+    </div>
+    <button class="btn" id="btnSend" type="button">✈ Отправить выбор в Telegram-бот</button>
+    <div class="picked" id="picked">Зоны не выбраны</div>
+    <div class="hint">Выбор увидит только руководитель. Если кнопка не открылась — используйте код ниже и пришлите его в рабочую группу.</div>
+    <button class="btn ghost" id="btnCode" type="button" style="margin-top:10px">Показать код для группы</button>
+  </div>
+
+  <div class="hint">BOXWAY P&amp;S · вопросы по зонам — руководителю напрямую.</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal" id="modal"><div class="modal-in">
+  <h3>Код для рабочей группы</h3>
+  <p class="hint" style="text-align:left;margin:0">Скопируйте строку целиком и отправьте одним сообщением. Руководитель соберёт статистику по всем.</p>
+  <textarea class="code" id="codeOut" readonly></textarea>
+  <div style="display:flex;gap:8px">
+    <button class="btn" id="btnCopy" type="button">Скопировать</button>
+    <button class="btn ghost" id="btnClose" type="button">Закрыть</button>
+  </div>
+</div></div>
+
+<script>
+(() => {
+'use strict';
+
+/* ================= НАСТРОЙКИ ================= */
+const CONFIG = {
+  botUsername: 'boxway_ps_bot',   // бот, куда уходит выбор
+  codePrefix: 'BW1.',
+  keyDraft: 'boxway_staff_draft_v1'
+};
+
+/* Порядок битов совпадает с ботом (ZONE_BIT_ORDER). Менять нельзя. */
+const ZONE_BIT_ORDER = [
+  'center', 'north', 'northeast', 'east', 'southeast', 'south',
+  'southwest', 'west', 'northwest', 'mo_near', 'mo_mid', 'mo_far'
+];
+
+/* ================= ЗОНЫ И КАРТА ================= */
+const RINGS = { moscow:[100,230], near:[242,332], mid:[344,420], far:[432,487] };
+const CX = 500, CY = 500, GAP = 0.022;
+
+const ZONES = [
+  { key:'center',    name:'Центр Москвы',  short:'ЦЕНТР',    ring:null,     k:1.35, dir:null },
+  { key:'north',     name:'Север',         short:'СЕВЕР',    ring:'moscow', k:1.15, dir:0 },
+  { key:'northeast', name:'Северо-Восток', short:'С-ВОСТОК', ring:'moscow', k:1.20, dir:1 },
+  { key:'east',      name:'Восток',        short:'ВОСТОК',   ring:'moscow', k:1.20, dir:2 },
+  { key:'southeast', name:'Юго-Восток',    short:'Ю-ВОСТОК', ring:'moscow', k:1.25, dir:3 },
+  { key:'south',     name:'Юг',            short:'ЮГ',       ring:'moscow', k:1.20, dir:4 },
+  { key:'southwest', name:'Юго-Запад',     short:'Ю-ЗАПАД',  ring:'moscow', k:1.15, dir:5 },
+  { key:'west',      name:'Запад',         short:'ЗАПАД',    ring:'moscow', k:1.15, dir:6 },
+  { key:'northwest', name:'Северо-Запад',  short:'С-ЗАПАД',  ring:'moscow', k:1.15, dir:7 },
+  { key:'mo_near',   name:'Ближнее Подмосковье', short:'до 20 км', ring:'near', k:1.25, dir:null,
+    cities:'Химки, Мытищи, Балашиха, Одинцово, Красногорск' },
+  { key:'mo_mid',    name:'Среднее Подмосковье', short:'20–50 км', ring:'mid',  k:1.45, dir:null,
+    cities:'Пушкино, Дмитров, Ногинск, Подольск, Домодедово' },
+  { key:'mo_far',    name:'Дальнее Подмосковье', short:'50+ км',   ring:'far',  k:1.75, dir:null,
+    cities:'Дубна, Можайск, Коломна, Серпухов' }
+];
+const zoneByKey = Object.fromEntries(ZONES.map(z => [z.key, z]));
+const MOSCOW = ZONES.filter(z => z.ring === 'moscow');
+
+function pt(r, a) { return [CX + r * Math.cos(a), CY + r * Math.sin(a)]; }
+function arc(r1, r2, a1, a2) {
+  const [x1,y1] = pt(r2,a1), [x2,y2] = pt(r2,a2), [x3,y3] = pt(r1,a2), [x4,y4] = pt(r1,a1);
+  const large = (a2 - a1) > Math.PI ? 1 : 0;
+  return `M${x1.toFixed(2)} ${y1.toFixed(2)} A${r2} ${r2} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} ` +
+         `L${x3.toFixed(2)} ${y3.toFixed(2)} A${r1} ${r1} 0 ${large} 0 ${x4.toFixed(2)} ${y4.toFixed(2)} Z`;
+}
+const dirAngle = d => -Math.PI / 2 + d * (Math.PI / 4);
+const NS = 'http://www.w3.org/2000/svg';
+function mk(tag, attrs, text) {
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+
+/* Цвета зон: как в файле карты — оранжевая Москва, голубая область */
+const COLORS = {
+  center:'#ff7a1a', north:'#ffa14d', northeast:'#ffab5c', east:'#ffb877',
+  southeast:'#ffbe80', south:'#ffc48a', southwest:'#ffb066', west:'#ff9c4d',
+  northwest:'#ffb26e', mo_near:'#6fc4ff', mo_mid:'#4aa8f0', mo_far:'#2f7ad6'
+};
+
+/* ================= СОСТОЯНИЕ ================= */
+const selected = new Set();
+let form = { car: 1, time: 60 };
+const $ = (s, r=document) => r.querySelector(s);
+
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 2800);
+}
+async function copy(text, ok) {
+  try { await navigator.clipboard.writeText(text); toast(ok || 'Скопировано'); }
+  catch {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast(ok || 'Скопировано'); }
+    catch { toast('Скопируйте текст вручную'); }
+    ta.remove();
+  }
+}
+
+/* ================= КОД И ССЫЛКА ================= */
+function zoneKeysToMask(keys) {
+  let mask = 0;
+  ZONE_BIT_ORDER.forEach((k, i) => { if (keys.indexOf(k) !== -1) mask |= (1 << i); });
+  return 'z' + mask.toString(16).padStart(3, '0');
+}
+function botLink(keys) {
+  return 'https://t.me/' + CONFIG.botUsername + '?start=' + zoneKeysToMask(keys);
+}
+function b64(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = ''; bytes.forEach(b => { bin += String.fromCharCode(b); });
+  return btoa(bin).replace(/=+$/, '');
+}
+function collect() {
+  return {
+    v: 1,
+    n: $('#fName').value.trim(),
+    t: $('#fContact').value.trim(),
+    c: form.car, m: form.time,
+    z: [...selected],
+    d: new Date().toISOString().slice(0,16).replace('T',' ')
+  };
+}
+function makeCode(d) { return CONFIG.codePrefix + b64(JSON.stringify(d)); }
+
+/* ================= КАРТА ================= */
+function drawMap() {
+  const svg = $('#map');
+  svg.innerHTML = '';
+  svg.appendChild(mk('circle', { cx:CX, cy:CY, r:498, fill:'#0e1116' }));
+
+  // центр
+  svg.appendChild(mk('path', {
+    d:`M${CX-92} ${CY} a92 92 0 1 0 184 0 a92 92 0 1 0 -184 0 Z`,
+    fill: COLORS.center, 'fill-opacity': .72, class:'zp', 'data-zone':'center'
+  }));
+  svg.appendChild(mk('text', { x:CX, y:CY-4, class:'zl', fill:'#0b0c0e' }, 'ЦЕНТР'));
+  svg.appendChild(mk('text', { x:CX, y:CY+16, class:'zs', fill:'#101820' }, '×1.35'));
+
+  // секторы Москвы
+  MOSCOW.forEach(z => {
+    const a1 = dirAngle(z.dir) - Math.PI/8 + GAP, a2 = dirAngle(z.dir) + Math.PI/8 - GAP;
+    svg.appendChild(mk('path', {
+      d: arc(RINGS.moscow[0], RINGS.moscow[1], a1, a2),
+      fill: COLORS[z.key], 'fill-opacity': .62, class:'zp', 'data-zone': z.key
+    }));
+    const [lx, ly] = pt(170, dirAngle(z.dir));
+    svg.appendChild(mk('text', { x:lx, y:ly+5, class:'zl', fill:'#0b0c0e' }, z.short));
+  });
+
+  // кольца области
+  ['near','mid','far'].forEach(ring => {
+    for (let i = 0; i < 8; i++) {
+      const a1 = dirAngle(i) - Math.PI/8 + GAP, a2 = dirAngle(i) + Math.PI/8 - GAP;
+      svg.appendChild(mk('path', {
+        d: arc(RINGS[ring][0], RINGS[ring][1], a1, a2),
+        fill: COLORS[ring === 'near' ? 'mo_near' : ring === 'mid' ? 'mo_mid' : 'mo_far'],
+        'fill-opacity': ring === 'near' ? .55 : (ring === 'mid' ? .44 : .36),
+        class:'zp', 'data-zone': ring === 'near' ? 'mo_near' : ring === 'mid' ? 'mo_mid' : 'mo_far'
+      }));
+    }
+    const [nx, ny] = pt(RINGS[ring][1] + 18, dirAngle(0) + Math.PI/8);
+    const label = ring === 'near' ? 'до 20 км · ×1.25' : ring === 'mid' ? '20–50 км · ×1.45' : '50+ км · ×1.75';
+    svg.appendChild(mk('text', { x:nx, y:ny, class:'rt' }, label));
+  });
+
+  svg.addEventListener('click', e => {
+    const p = e.target.closest('.zp');
+    if (!p) return;
+    toggle(p.getAttribute('data-zone'));
+  });
+}
+
+function paint() {
+  document.querySelectorAll('#map .zp').forEach(p => {
+    p.classList.toggle('on', selected.has(p.getAttribute('data-zone')));
+    const z = zoneByKey[p.getAttribute('data-zone')];
+    if (!z) return;
+    const base = z.key === 'center' ? .72 : (z.ring === 'moscow' ? .62 : (z.ring === 'near' ? .55 : (z.ring === 'mid' ? .44 : .36)));
+    p.setAttribute('fill-opacity', selected.has(z.key) ? .95 : base);
+  });
+
+  // чипы-подсказки
+  const box = $('#legend');
+  box.innerHTML = ZONES.map(z =>
+    '<span class="chip' + (selected.has(z.key) ? ' on' : '') + '" data-zone="' + z.key + '">' +
+    z.name + ' ×' + z.k.toFixed(2) + '</span>'
+  ).join('');
+
+  const keys = [...selected];
+  $('#picked').innerHTML = keys.length
+    ? 'Выбрано зон: <b>' + keys.length + '</b>'
+    : 'Зоны не выбраны';
+  $('#btnSend').disabled = keys.length === 0;
+  saveDraft();
+}
+
+function toggle(key) {
+  if (!zoneByKey[key]) return;
+  if (selected.has(key)) selected.delete(key); else selected.add(key);
+  paint();
+}
+
+/* ================= ФОРМА ================= */
+function bindForm() {
+  $('#legend').addEventListener('click', e => {
+    const c = e.target.closest('.chip');
+    if (c) toggle(c.getAttribute('data-zone'));
+  });
+
+  document.querySelectorAll('#segCar button').forEach(b => b.addEventListener('click', () => {
+    form.car = Number(b.dataset.v);
+    document.querySelectorAll('#segCar button').forEach(x => x.classList.toggle('on', x === b));
+    saveDraft();
+  }));
+  document.querySelectorAll('#segTime button').forEach(b => b.addEventListener('click', () => {
+    form.time = Number(b.dataset.v);
+    document.querySelectorAll('#segTime button').forEach(x => x.classList.toggle('on', x === b));
+    saveDraft();
+  }));
+  document.querySelectorAll('#segCar button')[0].classList.add('on');
+  document.querySelectorAll('#segTime button')[1].classList.add('on');
+
+  $('#btnSend').addEventListener('click', () => {
+    if (!selected.size) { toast('Сначала отметьте хотя бы одну зону'); return; }
+    const name = $('#fName').value.trim();
+    if (!name) { toast('Укажите имя'); $('#fName').focus(); return; }
+    const link = botLink([...selected]);
+    saveDraft();
+    const w = window.open(link, '_blank');
+    if (!w) window.location.href = link;
+    toast('Открываю Telegram — нажмите «Старт» в боте');
+  });
+
+  $('#btnCode').addEventListener('click', () => {
+    if (!selected.size) { toast('Сначала отметьте хотя бы одну зону'); return; }
+    if (!$('#fName').value.trim()) { toast('Укажите имя'); $('#fName').focus(); return; }
+    $('#codeOut').value = makeCode(collect());
+    $('#modal').classList.add('on');
+  });
+  $('#btnCopy').addEventListener('click', () => copy($('#codeOut').value, 'Код скопирован — отправьте в группу'));
+  $('#btnClose').addEventListener('click', () => $('#modal').classList.remove('on'));
+  $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') $('#modal').classList.remove('on'); });
+}
+
+function saveDraft() {
+  try {
+    localStorage.setItem(CONFIG.keyDraft, JSON.stringify({
+      ...collect(), z: [...selected]
+    }));
+  } catch (e) {}
+}
+function loadDraft() {
+  try {
+    const raw = localStorage.getItem(CONFIG.keyDraft);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    $('#fName').value = d.n || '';
+    $('#fContact').value = d.t || '';
+    if (d.c !== undefined) {
+      form.car = d.c;
+      document.querySelectorAll('#segCar button').forEach(x => x.classList.toggle('on', Number(x.dataset.v) === Number(d.c)));
+    }
+    if (d.m) {
+      form.time = d.m;
+      document.querySelectorAll('#segTime button').forEach(x => x.classList.toggle('on', Number(x.dataset.v) === Number(d.m)));
+    }
+    (d.z || []).forEach(k => { if (zoneByKey[k]) selected.add(k); });
+  } catch (e) {}
+}
+
+/* ================= СТАРТ ================= */
+function boot() {
+  drawMap();
+  bindForm();
+  loadDraft();
+  paint();
+  console.log('%cBOXWAY P&S · зоны для сотрудников', 'color:#ff7a1a;font-weight:800');
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+else boot();
+})();
+</script>
+</body>
+</html>
