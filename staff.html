@@ -269,6 +269,47 @@ function collect() {
 function makeCode(d) { return CONFIG.codePrefix + b64(JSON.stringify(d)); }
 
 /* ================= КАРТА ================= */
+/* Подогнать подпись внутрь кольца.
+
+   ПОЧЕМУ ЭТО НУЖНО
+   ----------------
+   Текст подписи горизонтальный, а сектор — кольцевой. Из-за этого у
+   «ЗАПАД» и «ВОСТОК» (они лежат ВДОЛЬ радиуса) крайние буквы уходили за
+   внешнюю границу кольца и обрезались, а у диагональных подписей — внутрь
+   центра. Простой подбор радиуса «на глаз» тут не работает.
+
+   КАК СЧИТАЕТСЯ
+   -------------
+   Для подписи шириной w и высотой h, стоящей в направлении a, расстояние
+   до дальнего угла равно:
+       f(R)² = R² + 2·R·(|cos a|·w/2 + |sin a|·h/2) + (w/2)² + (h/2)²
+   Приравниваем к внешнему радиусу и решаем квадратное уравнение — это и
+   есть наибольший допустимый радиус. Затем проверяем ближний угол, чтобы
+   подпись не залезла в центральный круг. */
+function fitLabel(t, r1, r2, angle) {
+  const b = t.getBBox();
+  const w2 = b.width / 2, h2 = b.height / 2;
+  const ca = Math.abs(Math.cos(angle)), sa = Math.abs(Math.sin(angle));
+  const pad = 7;                       // небольшой запас от границ
+  const outer = r2 - pad, inner = r1 + pad;
+
+  const lin = ca * w2 + sa * h2;       // насколько угол дальше центра
+  const c = w2 * w2 + h2 * h2;
+
+  // наибольший радиус: дальний угол ровно на внешней границе
+  let R = -lin + Math.sqrt(Math.max(0, lin * lin - c + outer * outer));
+  // наименьший радиус: ближний угол не заходит в центральный круг
+  const nearMin = lin + Math.sqrt(Math.max(0, lin * lin - c + inner * inner));
+  if (R < nearMin) R = nearMin;
+
+  const [x, y] = pt(R, angle);
+  // Держим оптическую середину подписи на найденной точке, а не baseline
+  const dy = (b.y + b.height / 2) - parseFloat(t.getAttribute('y') || '0');
+  t.setAttribute('x', x);
+  t.setAttribute('y', y - dy);
+  return R;
+}
+
 function drawMap() {
   const svg = $('#map');
   svg.innerHTML = '';
@@ -314,17 +355,17 @@ function drawMap() {
   });
 
   // ---------- проход 2: подписи ----------
+  // Каждую подпись ставим через fitLabel: она считает положение по
+  // фактической ширине текста. Раньше радиус задавался числом, и у подписей
+  // «ЗАПАД» и «ВОСТОК» (они лежат вдоль радиуса) крайние буквы выходили за
+  // кольцо и обрезались.
   svg.appendChild(mk('text', { x:CX, y:CY-4, class:'zl', fill:'#0b0c0e' }, 'ЦЕНТР'));
   svg.appendChild(mk('text', { x:CX, y:CY+16, class:'zs', fill:'#101820' }, '×1.35'));
 
   MOSCOW.forEach(z => {
-    // Диагональные подписи («Ю-ВОСТОК») шире остальных, поэтому ставим их
-    // чуть ближе к центру — иначе крайние буквы заходят на синее кольцо.
-    // Проверено замером: при радиусе 180 и шрифте 22 самая широкая подпись
-    // (125 единиц) целиком внутри кольца Москвы (внешний край — 242).
-    const diagonal = z.dir % 2 === 1;
-    const [lx, ly] = pt(diagonal ? 180 : 196, dirAngle(z.dir));
-    svg.appendChild(mk('text', { x:lx, y:ly+8, class:'zl', fill:'#0b0c0e' }, z.short));
+    const t = mk('text', { x:CX, y:CY, class:'zl', fill:'#0b0c0e' }, z.short);
+    svg.appendChild(t);
+    fitLabel(t, RINGS.moscow[0], RINGS.moscow[1], dirAngle(z.dir));
   });
 
   ['near','mid','far'].forEach(ring => {
