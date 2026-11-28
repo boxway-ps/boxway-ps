@@ -1,3 +1,8 @@
 User-agent: *
 Allow: /
+
+# Служебная страница сотрудников — она для своих, в поиске не нужна
 Disallow: /staff.html
+Disallow: /staff
+
+Sitemap: https://boxway-ps.github.io/boxway-ps/sitemap.xml
