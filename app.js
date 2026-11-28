@@ -12,7 +12,7 @@
   const CONFIG = {
     company: 'BOXWAY',
     legal: 'BOXWAY P&S',
-    domain: 'https://www.boxway-ps.workers.dev',
+    domain: 'https://boxway-ps.github.io/boxway-ps/',
     telegramBot: 'https://t.me/boxway_ps_bot',   // бот BOXWAY P&S (расчёт и заявки)
     managerTg: 'https://t.me/BoxWayPS',          // менеджер: живые вопросы и сметы
     managerLabel: '@BoxWayPS',
