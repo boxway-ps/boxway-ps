@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0c0e">
+<meta name="description" content="BOXWAY P&S — снегоуборка крыш и участков, строительные и отделочные работы, переезды, грузчики и разнорабочие в Москве и Московской области. Предварительный расчёт стоимости за 2 минуты.">
+<meta name="keywords" content="снегоуборка, уборка снега с крыши, Московская область, отделочные работы, демонтаж, переезды, грузчики, разнорабочие, BOXWAY">
+<meta property="og:title" content="BOXWAY P&S — снегоуборка, стройка, перевозки">
+<meta property="og:description" content="Команда для зимних и строительных задач в Москве и МО. Расчёт стоимости онлайн.">
+<meta property="og:type" content="website">
+<title>BOXWAY P&S — снегоуборка, строительные работы, переезды | Москва и МО</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<canvas id="snowCanvas" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="top" id="top">
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="BOXWAY P&S — на главную">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="26" height="26">
+          <path class="m-box" d="M7 13.5 24 5l17 8.5v21L24 43 7 34.5z"/>
+          <path class="m-line" d="M7 13.5 24 22l17-8.5M24 22v21"/>
+          <path class="m-amp" d="M17.6 27.4c-1.9 0-2.6 3 .2 3 3.4 0 4-4.6 6.6-4.6 2 0 2.6 3.2-.2 3.2-3.6 0-4.6-4.6-6.6-4.6"/>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <b>BOXWAY</b>
+        <small>P&amp;S · МОСКВА И МО</small>
+      </span>
+    </a>
+
+    <nav class="links" id="navLinks" aria-label="Основная навигация">
+      <a href="#services">Услуги</a>
+      <a href="#snow">Снегоуборка</a>
+      <a href="#calculator">Калькулятор</a>
+      <a href="#process">Как работаем</a>
+      <a href="#portfolio">Опыт</a>
+      <a href="#faq">Вопросы</a>
+      <a href="#contacts">Контакты</a>
+    </nav>
+
+    <div class="nav-actions">
+      <div class="live" id="liveChip" title="Сейчас в работе">
+        <span class="dot"></span><b id="liveCount">7</b><span class="live-label">бригад на выездах</span>
+      </div>
+      <a class="nav-cta" href="#calculator">Рассчитать <span aria-hidden="true">↗</span></a>
+      <button class="burger" id="burger" aria-label="Меню" aria-expanded="false" aria-controls="navLinks">
+        <span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ================= HERO ================= -->
+  <section class="hero" id="home">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="wrap hero-inner">
+      <div class="hero-left">
+        <div class="eyebrow reveal"><span class="pulse"></span> Москва и Московская область · выезд от 60 минут</div>
+        <h1 class="reveal">Снег уберём.<br><span class="grad">Работу сделаем.</span></h1>
+        <p class="lead reveal">BOXWAY P&amp;S — команда, которая закрывает зимние и строительные задачи: крыши и участки, черновые и чистовые работы, монолит, переезды, погрузка и разнорабочие. Приоритет сезона — снегоуборка частных домов и территорий компаний в премиальных районах Подмосковья.</p>
+        <div class="hero-actions reveal">
+          <a class="btn" href="#calculator">Оценить стоимость <span aria-hidden="true">↗</span></a>
+          <a class="btn ghost" href="#contacts">Связаться с бригадой</a>
+        </div>
+        <div class="hero-meta reveal">
+          <div><b data-count="24" data-suffix="/7">0</b><span>приём заявок</span></div>
+          <div><b data-count="60" data-suffix=" мин">0</b><span>минимальный выезд</span></div>
+          <div><b data-count="12" data-suffix="+">0</b><span>районов и направлений</span></div>
+          <div><b data-count="7" data-suffix=" направлений">0</b><span>видов работ</span></div>
+        </div>
+      </div>
+
+      <aside class="hero-card reveal" aria-label="Быстрый расчёт">
+        <div class="hero-card-head">
+          <span class="tag-live"><i></i> СЕЗОН СНЕГА 2026</span>
+          <span class="hero-card-price" id="heroPrice">от 250 ₽/м²</span>
+        </div>
+        <h3>Что чаще всего заказывают</h3>
+        <ul class="hero-list">
+          <li><span>Очистка крыши от снега и наледи</span><b>от 250 ₽/м²</b></li>
+          <li><span>Участок, дорожки, въезд</span><b>от 70 ₽/м²</b></li>
+          <li><span>Парковка и территория компании</span><b>от 60 ₽/м²</b></li>
+          <li><span>Аварийный выезд в течение 3 часов</span><b>15 000 ₽</b></li>
+        </ul>
+        <div class="hero-card-foot">
+          <div class="mini-note">Работаем с объектами под ключ: снег, наледь, вывоз, реагенты. Договор и допуски — на нашей стороне.</div>
+          <a class="btn small" href="#snow">Про снегоуборку</a>
+        </div>
+      </aside>
+    </div>
+
+    <div class="wrap">
+      <div class="ticker" aria-hidden="true">
+        <div class="ticker-track" id="tickerTrack"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SERVICES ================= -->
+  <section id="services">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow reveal">Что мы делаем</div>
+          <h2 class="reveal">Семь направлений — одна команда</h2>
+        </div>
+        <p class="section-note reveal">Раскройте карточку, чтобы увидеть состав работ и ставку «от». Итоговая цена зависит от объёма, зоны выезда и срочности — точный расчёт даёт калькулятор и бот.</p>
+      </div>
+
+      <div class="grid services" id="servicesGrid"></div>
+
+      <div class="services-foot reveal">
+        <div class="foot-note">
+          <b>Не нашли свою задачу?</b> Опишите её своими словами — подберём состав бригады и назовём цену в течение рабочего дня.
+        </div>
+        <div class="foot-actions">
+          <a class="btn ghost small" href="#contacts">Описать задачу</a>
+          <a class="btn small" id="tgLinkServices" href="#" target="_blank" rel="noopener">Расчёт в Telegram-боте</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SNOW ================= -->
+  <section id="snow" class="snow-section">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow reveal">Приоритет сезона</div>
+          <h2 class="reveal">Снегоуборка домов, крыш и территорий</h2>
+        </div>
+        <p class="section-note reveal">Основной фокус — премиальные направления Москвы и Подмосковья: там выше требования к срокам, аккуратности и к тому, чтобы объект выглядел ухоженно уже к утру.</p>
+      </div>
+
+      <div class="snow-layout">
+        <div class="snow-main reveal">
+          <div class="snow-tabs" id="snowTabs" role="tablist"></div>
+          <div class="snow-panels" id="snowPanels"></div>
+        </div>
+
+        <div class="snow-side">
+          <div class="side-card reveal">
+            <h3>Направления, где работаем</h3>
+            <div class="chips" id="richDistricts"></div>
+            <p class="mini-note">Выезжаем и за пределы списка — уточните адрес, посчитаем дорогу.</p>
+          </div>
+          <div class="side-card accent reveal">
+            <h3>Почему нам доверяют крыши</h3>
+            <ul class="check-list">
+              <li>Ограждения, страховка и допуски — организацию берём на себя</li>
+              <li>Снег не сбрасываем на дорожки, машины и газон — выносим в согласованное место</li>
+              <li>Фотоотчёт до и после каждого выезда</li>
+              <li>Наледь и опасные свесы убираем с обработкой реагентами</li>
+              <li>Работаем ночью и в выходные, если нужен результат к утру</li>
+            </ul>
+          </div>
+          <div class="side-card reveal">
+            <h3>Абонемент на сезон</h3>
+            <p>Фиксированная цена за месяц и выезд по регламенту: после каждого снегопада или по графику. Выгоднее разовых вызовов на 15–30%.</p>
+            <div class="mini-note">Считаем индивидуально по площади, скатности крыши и удалённости объекта.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CALCULATOR ================= -->
+  <section id="calculator">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow reveal">Прозрачная цена</div>
+          <h2 class="reveal">Калькулятор стоимости</h2>
+        </div>
+        <p class="section-note reveal">Тот же расчёт, что делает наш Telegram-бот. Цифры ниже — предварительные: финальную смету подтверждаем после уточнения деталей.</p>
+      </div>
+
+      <div class="calc">
+        <form class="calc-form reveal" id="calcForm" autocomplete="off">
+          <div class="field">
+            <label for="calcCategory">Направление</label>
+            <select id="calcCategory"></select>
+          </div>
+          <div class="field">
+            <label for="calcItem">Вид работ</label>
+            <select id="calcItem"></select>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="calcQty">Объём <span class="hint" id="qtyUnit">м²</span></label>
+              <div class="stepper">
+                <button type="button" data-step="-1" aria-label="Уменьшить">−</button>
+                <input type="number" id="calcQty" value="100" min="1" step="1" inputmode="numeric">
+                <button type="button" data-step="1" aria-label="Увеличить">+</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="calcZone">Зона выезда</label>
+              <select id="calcZone"></select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Условия</label>
+            <div class="switches">
+              <label class="switch"><input type="checkbox" id="optUrgent"><span>Срочно, сегодня</span></label>
+              <label class="switch"><input type="checkbox" id="optNight"><span>Ночь</span></label>
+              <label class="switch"><input type="checkbox" id="optWeekend"><span>Выходной</span></label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="calcBrigades">Сколько бригад готовы принять задачу <span class="hint">влияет на скорость</span></label>
+            <input type="range" id="calcBrigades" min="1" max="4" value="2" step="1">
+            <div class="range-scale"><span>1 бригада</span><span id="brigadeOut">2 бригады</span><span>4 бригады</span></div>
+          </div>
+
+          <div class="calc-actions">
+            <button class="btn" type="submit">Пересчитать</button>
+            <button class="btn ghost" type="button" id="calcToRequest">Отправить заявку с этим расчётом</button>
+          </div>
+        </form>
+
+        <div class="calc-result reveal" id="calcResult" aria-live="polite">
+          <div class="result-head">
+            <span>Предварительная стоимость</span>
+            <span class="badge" id="resultBadge">расчёт</span>
+          </div>
+          <div class="result-price" id="resultPrice">—</div>
+          <div class="result-sub" id="resultSub">Выберите параметры слева</div>
+
+          <div class="breakdown" id="breakdown"></div>
+
+          <div class="result-facts" id="resultFacts"></div>
+
+          <div class="result-note" id="resultNote">
+            Это ориентир. В смету могут войти вывоз снега и мусора, расходники, подъём на высоту и работа в стеснённых условиях.
+          </div>
+
+          <div class="result-actions">
+            <a class="btn small" id="calcTg" href="#" target="_blank" rel="noopener">Точный расчёт в боте</a>
+            <button class="btn ghost small" id="calcCopy" type="button">Скопировать расчёт</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PROCESS ================= -->
+  <section id="process" class="band">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow reveal">Понятный процесс</div>
+          <h2 class="reveal">От сообщения до убранного объекта</h2>
+        </div>
+        <p class="section-note reveal">Пять шагов без лишней переписки. Вы всегда знаете, кто приедет, во сколько и сколько это стоит.</p>
+      </div>
+      <div class="steps" id="steps"></div>
+    </div>
+  </section>
+
+  <!-- ================= ABOUT + TRANSPARENCY ================= -->
+  <section id="about">
+    <div class="wrap about-grid">
+      <div class="about-copy">
+        <div class="eyebrow reveal">Кто мы</div>
+        <h2 class="reveal">BOXWAY P&amp;S — это две фамилии и одна ответственность</h2>
+        <p class="reveal">Название собрано из первых букв фамилий основателей: <b>P</b> и <b>S</b>. За плечами — десятки выездов: черновые и чистовые работы, демонтаж, покраска, монолитные этапы, перевозки и погрузки. Мы не подрядчик-посредник: бригаду собираем сами и отвечаем за результат лично.</p>
+        <p class="reveal">Основа команды — парни 17–20 лет, для которых это первая серьёзная работа. Мы обучаем их на объектах, платим за выезд, а не «за присутствие», и держим одинаковое качество на каждом адресе.</p>
+        <div class="about-badges reveal">
+          <span class="badge-line">Свой транспорт</span>
+          <span class="badge-line">Работа по договору</span>
+          <span class="badge-line">Фотоотчёт по выезду</span>
+          <span class="badge-line">Оплата после приёмки</span>
+        </div>
+      </div>
+
+      <div class="transparency reveal">
+        <div class="t-head">
+          <span class="stamp">ПРОЗРАЧНО</span>
+          <h3>Куда уходит каждый рубль</h3>
+        </div>
+        <div class="bars" id="moneyBars"></div>
+        <div class="initials-card">
+          <div class="big">P<span>&amp;</span>S</div>
+          <div class="caption">BOXWAY · СНЕГОУБОРКА · СТРОЙКА · ПЕРЕВОЗКИ</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PORTFOLIO ================= -->
+  <section id="portfolio">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow reveal">Практический опыт</div>
+          <h2 class="reveal">С какими задачами уже работали</h2>
+        </div>
+        <p class="section-note reveal">Показываем типы объектов и состав работ. Фото и подробные кейсы добавим по мере согласования с заказчиками.</p>
+      </div>
+
+      <div class="portfolio" id="portfolioGrid"></div>
+
+      <div class="portfolio-strip reveal">
+        <div class="strip-item"><b>Зима</b><span>крыши, наледь, участки, вывоз снега</span></div>
+        <div class="strip-item"><b>Черновые</b><span>демонтаж, стяжка, ГКЛ, электрика</span></div>
+        <div class="strip-item"><b>Чистовые</b><span>обои, штукатурка, покраска, плитка</span></div>
+        <div class="strip-item"><b>Монолит</b><span>опалубка, армирование, бетон</span></div>
+        <div class="strip-item"><b>Логистика</b><span>переезды, погрузка, такелаж</span></div>
+      </div>
+      <p class="notice reveal">Раздел описывает опыт и виды задач команды. Фотографии объектов, сроки и подробные кейсы публикуем после добавления подтверждённых материалов.</p>
+    </div>
+  </section>
+
+  <!-- ================= ZONES ================= -->
+  <section id="zones" class="band">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow reveal">География и цена</div>
+          <h2 class="reveal">Зоны выезда</h2>
+        </div>
+        <p class="section-note reveal">Чем дальше объект — тем выше коэффициент к базовой ставке. Так честнее и для клиента, и для бригады: дорога и топливо видны заранее.</p>
+      </div>
+      <div class="zones-grid" id="zonesGrid"></div>
+    </div>
+  </section>
+
+  <!-- ================= FAQ ================= -->
+  <section id="faq">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow reveal">Частые вопросы</div>
+          <h2 class="reveal">Коротко о важном</h2>
+        </div>
+        <p class="section-note reveal">Если вопроса нет в списке — напишите в поддержку, отвечаем в течение дня.</p>
+      </div>
+      <div class="faq" id="faqList"></div>
+    </div>
+  </section>
+
+  <!-- ================= CONTACTS ================= -->
+  <section id="contacts" class="contacts">
+    <div class="wrap">
+      <div class="contacts-grid">
+        <div class="contact-copy">
+          <div class="eyebrow light reveal">Оставить заявку</div>
+          <h2 class="reveal">Опишите задачу — вернёмся с ценой и датой</h2>
+          <p class="reveal">Заполните короткую форму. Если удобнее — сразу напишите в Telegram: бот задаст те же вопросы и посчитает предварительную стоимость сам.</p>
+
+          <div class="contact-channels">
+            <a class="channel reveal" id="tgChannel" href="#" target="_blank" rel="noopener">
+              <span class="ch-icon">✈</span>
+              <span class="ch-body"><b>Telegram-бот BOXWAY</b><small>подбор услуги, расчёт, заявка, отзыв</small></span>
+              <span class="ch-go">↗</span>
+            </a>
+            <a class="channel reveal" id="managerChannel" href="#" target="_blank" rel="noopener">
+              <span class="ch-icon">💬</span>
+              <span class="ch-body"><b>Написать менеджеру — <span id="managerText">@BoxWayPS</span></b><small>живые вопросы, сметы, договоры для компаний</small></span>
+              <span class="ch-go">↗</span>
+            </a>
+            <!-- Телефон и MAX-бот появятся сами, когда их укажут в настройках.
+                 Пока данных нет — блоки скрыты, чтобы клиент не видел заглушек. -->
+            <a class="channel reveal" id="maxChannel" href="#" target="_blank" rel="noopener" hidden>
+              <span class="ch-icon">◎</span>
+              <span class="ch-body"><b>MAX-бот BOXWAY</b><small>то же самое в мессенджере MAX</small></span>
+              <span class="ch-go">↗</span>
+            </a>
+            <a class="channel reveal" id="phoneChannel" href="#" hidden>
+              <span class="ch-icon">☎</span>
+              <span class="ch-body"><b id="phoneText">—</b><small>звонок, ежедневно 07:00–23:00</small></span>
+              <span class="ch-go">↗</span>
+            </a>
+            <a class="channel reveal" id="mailChannel" href="#">
+              <span class="ch-icon">✉</span>
+              <span class="ch-body"><b id="mailText">—</b><small>сметы, договоры, документы для компаний</small></span>
+              <span class="ch-go">↗</span>
+            </a>
+          </div>
+
+          <div class="mini-note reveal">Реквизиты и юридический адрес появятся после регистрации компании.</div>
+        </div>
+
+        <form class="contact-form reveal" id="requestForm" novalidate>
+          <div class="form-progress"><span id="formProgressBar"></span></div>
+          <div class="form-step-count" id="formStepCount">Шаг 1 из 3</div>
+
+          <fieldset class="form-step is-active" data-step="1">
+            <legend>Что нужно сделать</legend>
+            <div class="field">
+              <label for="fService">Направление</label>
+              <select id="fService" required></select>
+            </div>
+            <div class="field">
+              <label for="fDetail">Детали задачи <span class="hint">объём, адрес, этаж</span></label>
+              <textarea id="fDetail" rows="4" placeholder="Например: крыша 180 м², два ската, наледь по краю. Адрес: Рублёво-Успенское ш., КП. Нужно к утру субботы." required></textarea>
+            </div>
+            <div class="form-nav">
+              <button type="button" class="btn small" data-next="2">Далее</button>
+            </div>
+          </fieldset>
+
+          <fieldset class="form-step" data-step="2">
+            <legend>Где и когда</legend>
+            <div class="field-row">
+              <div class="field">
+                <label for="fZone">Зона выезда</label>
+                <select id="fZone" required></select>
+              </div>
+              <div class="field">
+                <label for="fDate">Желаемая дата</label>
+                <input type="date" id="fDate" required>
+              </div>
+            </div>
+            <div class="field">
+              <label class="switch wide"><input type="checkbox" id="fUrgent"><span>Нужно срочно, в течение суток</span></label>
+            </div>
+            <div class="field">
+              <label for="fBudget">Ориентир по бюджету <span class="hint">если есть</span></label>
+              <input type="text" id="fBudget" placeholder="до 60 000 ₽">
+            </div>
+            <div class="form-nav">
+              <button type="button" class="btn ghost small" data-back="1">Назад</button>
+              <button type="button" class="btn small" data-next="3">Далее</button>
+            </div>
+          </fieldset>
+
+          <fieldset class="form-step" data-step="3">
+            <legend>Как с вами связаться</legend>
+            <div class="field-row">
+              <div class="field">
+                <label for="fName">Имя <span class="hint">или название компании</span></label>
+                <input type="text" id="fName" placeholder="Александр" required>
+              </div>
+              <div class="field">
+                <label for="fContact">Телефон или @ник</label>
+                <input type="text" id="fContact" placeholder="+7 999 123-45-67" required>
+              </div>
+            </div>
+            <div class="field">
+              <label for="fComment">Комментарий</label>
+              <textarea id="fComment" rows="3" placeholder="Наличие животных, пропуск на территорию, особенности объекта"></textarea>
+            </div>
+            <label class="switch wide"><input type="checkbox" id="fConsent" required><span>Согласен на обработку данных для расчёта и связи по заявке</span></label>
+            <div class="form-nav">
+              <button type="button" class="btn ghost small" data-back="2">Назад</button>
+              <button type="submit" class="btn small">Отправить заявку</button>
+            </div>
+            <p class="form-hint" id="formHint">Заявка сформируется текстом. Отправьте её в бот или скопируйте и передайте менеджеру — данные никуда не уходят без вашего действия.</p>
+          </fieldset>
+
+          <div class="form-result" id="formResult" hidden>
+            <div class="ok-mark">✓</div>
+            <h3>Заявка собрана</h3>
+            <p>Мы подготовили текст заявки. Отправьте его в Telegram-бот кнопкой ниже или скопируйте — и мы вернёмся с точной сметой.</p>
+            <pre id="formResultText"></pre>
+            <div class="form-nav">
+              <a class="btn small" id="formSendTg" href="#" target="_blank" rel="noopener">Отправить в Telegram</a>
+              <button type="button" class="btn ghost small" id="formCopy">Скопировать текст</button>
+              <button type="button" class="btn ghost small" id="formReset">Новая заявка</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footer-grid">
+    <div class="f-brand">
+      <div class="brand static">
+        <span class="mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="24" height="24">
+            <path class="m-box" d="M7 13.5 24 5l17 8.5v21L24 43 7 34.5z"/>
+            <path class="m-line" d="M7 13.5 24 22l17-8.5M24 22v21"/>
+          </svg>
+        </span>
+        <span class="brand-text"><b>BOXWAY</b><small>P&amp;S</small></span>
+      </div>
+      <p>Снегоуборка, строительные и отделочные работы, переезды и разнорабочие. Москва и Московская область.</p>
+    </div>
+    <div class="f-col">
+      <b>Услуги</b>
+      <a href="#services">Черновые и чистовые работы</a>
+      <a href="#services">Монолит</a>
+      <a href="#services">Переезды и грузчики</a>
+      <a href="#snow">Снегоуборка</a>
+    </div>
+    <div class="f-col">
+      <b>Клиентам</b>
+      <a href="#calculator">Калькулятор</a>
+      <a href="#process">Как работаем</a>
+      <a href="#faq">Вопросы</a>
+      <a href="#contacts">Контакты</a>
+    </div>
+    <div class="f-col">
+      <b>Связь</b>
+      <a id="tgFooter" href="#" target="_blank" rel="noopener">Telegram-бот</a>
+      <a id="managerFooter" href="#" target="_blank" rel="noopener">Менеджер @BoxWayPS</a>
+      <a id="maxFooter" href="#" target="_blank" rel="noopener" hidden>MAX-бот</a>
+      <a id="phoneFooter" href="#" hidden>—</a>
+      <a id="mailFooter" href="#">—</a>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <span>© <span id="year"></span> BOXWAY P&amp;S. Прототип сайта, работает без домена.</span>
+    <span>Москва · Московская область · выезд 24/7</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
