@@ -1,0 +1,42 @@
+name: Публикация сайта
+
+# Публикуем файлы сайта КАК ЕСТЬ, без обработки Jekyll.
+# Старая сборка («legacy») иногда падает с сообщением «Page build failed»,
+# поэтому используется собственный рабочий процесс — он просто выкладывает
+# содержимое репозитория.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Получить файлы
+        uses: actions/checkout@v4
+
+      - name: Подготовить сайт
+        uses: actions/configure-pages@v5
+
+      - name: Собрать архив сайта
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - name: Опубликовать
+        id: deployment
+        uses: actions/deploy-pages@v4
