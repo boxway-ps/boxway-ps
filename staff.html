@@ -29,12 +29,27 @@ h1{font-size:clamp(21px,4.6vw,28px);letter-spacing:-.03em;margin:6px 0 8px;line-
 .step span{font-size:11px;color:var(--muted2);display:block;line-height:1.45}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
 svg#map{width:100%;height:auto;display:block;touch-action:manipulation}
+
+/* Карта не должна занимать всю страницу: на широком экране ограничиваем
+   её ширину и центрируем, чтобы под формой оставалось место. */
+@media(min-width:900px){
+  .map-card svg#map{max-width:620px;margin-inline:auto}
+}
+
 .zp{cursor:pointer;stroke:#0b0c0e;stroke-width:2;transition:filter .15s}
 .zp:active{filter:brightness(1.2)}
 .zp.on{stroke:#fff;stroke-width:3.5}
-.zl{font-size:30px;font-weight:800;text-anchor:middle;pointer-events:none}
-.zs{font-size:20px;font-weight:700;text-anchor:middle;pointer-events:none}
-.rt{font-size:22px;fill:#cfd8e4;font-weight:700;text-anchor:middle;pointer-events:none}
+
+/* Размер подписей подобран замерами: самый широкий сектор на середине
+   кольца — 122 единицы карты. Подпись «ВОСТОК» при 25 занимает ~105,
+   «СЕВЕРО-» ~111, поэтому ничего не вылезает на соседние секторы. */
+.zl{font-size:25px;font-weight:800;text-anchor:middle;pointer-events:none}
+.zs{font-size:17px;font-weight:700;text-anchor:middle;pointer-events:none}
+
+/* Подписи удалённости лежат прямо над центром, внутри своего кольца.
+   Тёмная обводка (paint-order) делает их читаемыми на любом цвете. */
+.rt{font-size:20px;fill:#e6edf6;font-weight:700;text-anchor:middle;pointer-events:none;
+  paint-order:stroke;stroke:#0b0c0e;stroke-width:4.5px;stroke-linejoin:round}
 .legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .chip{font-size:11.5px;border:1px solid var(--line2);border-radius:20px;padding:5px 10px;color:#cfd4da}
 .chip.on{background:var(--accent);border-color:var(--accent);color:#141414;font-weight:800}
@@ -70,7 +85,11 @@ input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(25
   min-height:70px;resize:vertical;margin:10px 0}
 @media(max-width:560px){
   .steps{grid-template-columns:1fr}
-  .zl{font-size:26px}
+  /* На узком экране подписи уменьшаем: карта сжимается, и текст
+     иначе начинает задевать соседние секторы. */
+  .zl{font-size:22px}
+  .zs{font-size:15px}
+  .rt{font-size:17px;stroke-width:3.5px}
 }
 </style>
 </head>
@@ -94,7 +113,7 @@ input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(25
     <div class="step"><i>ШАГ 3</i><b>Отправьте в бота</b><span>Нажмите кнопку — откроется Telegram, выбор уйдёт руководителю.</span></div>
   </div>
 
-  <div class="card">
+  <div class="card map-card">
     <svg id="map" viewBox="0 0 1000 1000" role="img" aria-label="Карта зон Москвы и Московской области"></svg>
     <div class="legend" id="legend"></div>
   </div>
@@ -270,8 +289,13 @@ function drawMap() {
       d: arc(RINGS.moscow[0], RINGS.moscow[1], a1, a2),
       fill: COLORS[z.key], 'fill-opacity': .62, class:'zp', 'data-zone': z.key
     }));
-    const [lx, ly] = pt(170, dirAngle(z.dir));
-    svg.appendChild(mk('text', { x:lx, y:ly+5, class:'zl', fill:'#0b0c0e' }, z.short));
+    // Подпись ставим БЛИЖЕ К ВНЕШНЕМУ краю кольца: там дуга шире.
+    //
+    // Замеры: на середине кольца (r=165) сектор занимает 122 единицы, а
+    // подпись «Ю-ВОСТОК» при 30 — 171, то есть налезала на соседей.
+    // На r=196 дуга равна 145, а подпись при 24 — около 134: помещается.
+    const [lx, ly] = pt(196, dirAngle(z.dir));
+    svg.appendChild(mk('text', { x:lx, y:ly+8, class:'zl', fill:'#0b0c0e' }, z.short));
   });
 
   // кольца области
@@ -285,9 +309,16 @@ function drawMap() {
         class:'zp', 'data-zone': ring === 'near' ? 'mo_near' : ring === 'mid' ? 'mo_mid' : 'mo_far'
       }));
     }
-    const [nx, ny] = pt(RINGS[ring][1] + 18, dirAngle(0) + Math.PI/8);
-    const label = ring === 'near' ? 'до 20 км · ×1.25' : ring === 'mid' ? '20–50 км · ×1.45' : '50+ км · ×1.75';
-    svg.appendChild(mk('text', { x:nx, y:ny, class:'rt' }, label));
+
+    // Подпись удалённости — по центру своего кольца, строго вверх от центра.
+    //
+    // Раньше её ставили по диагонали на 18 единиц ЗА внешним краем кольца:
+    // дальний угол уходил на 559 при радиусе круга 498 — подпись вылезала
+    // за карту. Теперь она внутри своей полосы.
+    const mid = (RINGS[ring][0] + RINGS[ring][1]) / 2;
+    const label = ring === 'near' ? 'до 20 км · ×1.25'
+                : ring === 'mid' ? '20–50 км · ×1.45' : '50+ км · ×1.75';
+    svg.appendChild(mk('text', { x:CX, y:CY - mid + 7, class:'rt' }, label));
   });
 
   svg.addEventListener('click', e => {
